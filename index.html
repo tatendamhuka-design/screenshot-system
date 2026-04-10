@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Screenshot Tool</title>
+  <style>
+    body {
+      font-family: Arial;
+      text-align: center;
+      padding: 40px;
+      background: #0f172a;
+      color: white;
+    }
+    input {
+      padding: 10px;
+      width: 300px;
+      border-radius: 8px;
+      border: none;
+    }
+    button {
+      padding: 10px 20px;
+      margin: 10px;
+      background: #6366f1;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    img {
+      margin-top: 20px;
+      max-width: 100%;
+      border-radius: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>📸 Website Screenshot Tool</h1>
+
+  <input id="url" placeholder="Enter website URL" />
+  <button onclick="capture()">Capture</button>
+
+  <div>
+    <img id="result" />
+  </div>
+
+  <button id="downloadBtn" style="display:none;" onclick="downloadImage()">
+    ⬇️ Download Screenshot
+  </button>
+
+  <script>
+    let currentImageUrl = '';
+
+    async function capture() {
+      const url = document.getElementById('url').value;
+
+      const res = await fetch('http://localhost:3000/screenshot', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url })
+      });
+
+      const blob = await res.blob();
+      const imageUrl = URL.createObjectURL(blob);
+
+      currentImageUrl = imageUrl;
+
+      document.getElementById('result').src = imageUrl;
+
+      // Show download button
+      document.getElementById('downloadBtn').style.display = 'inline-block';
+    }
+
+    function downloadImage() {
+      const link = document.createElement('a');
+      link.href = currentImageUrl;
+      link.download = 'screenshot.png';
+      link.click();
+    }
+  </script>
+
+</body>
+</html>
